@@ -1,0 +1,19 @@
+MainPID=15182
+NRestarts=0
+MemoryCurrent=709124096
+CPUUsageNSec=96116693000
+Id=worker-gateway.service
+Description=Worker gateway (Agent)
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Fri 2026-12-18 18:17:11 AEDT
+
+MainPID=1030
+NRestarts=0
+MemoryCurrent=5365760
+CPUUsageNSec=47919000
+Id=ssh.service
+Description=OpenBSD Secure Shell server
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Fri 2026-12-18 16:00:03 AEDT

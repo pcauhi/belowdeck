@@ -1,0 +1,69 @@
+@@bd:begin lima.list
+{"name": "prod", "status": "Running", "vmType": "vz", "arch": "aarch64", "cpus": 2, "memory": 4095565824, "disk": 19682557952}
+@@bd:end lima.list 0
+@@bd:begin lima.inside prod
+Id=docker.service
+Description=Docker Application Container Engine
+LoadState=loaded
+ActiveState=active
+SubState=running
+MainPID=3175
+NRestarts=0
+MemoryCurrent=36458496
+ActiveEnterTimestamp=Sat 2026-12-19 12:27:24 UTC
+
+Id=webapp.service
+Description=Example webapp
+LoadState=loaded
+ActiveState=active
+SubState=running
+MainPID=666
+NRestarts=0
+MemoryCurrent=180224
+ActiveEnterTimestamp=Sat 2026-12-19 12:26:41 UTC
+
+Id=last-backup
+Description=Newest hourly backup on the VM
+LoadState=loaded
+ActiveState=active
+SubState=exited
+Note=24 min ago
+
+Id=last-offsite-upload
+Description=Last copy of the backups off-site
+LoadState=loaded
+ActiveState=inactive
+SubState=dead
+Note=not installed
+
+Id=backup.timer
+Description=hourly
+LoadState=loaded
+ActiveState=active
+SubState=waiting
+ActiveEnterTimestamp=Sat 2026-12-19 12:26:41 UTC
+Note=waiting for its first run
+
+Id=health-report.timer
+Description=Refresh the health report
+LoadState=loaded
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Sat 2026-12-19 12:26:41 UTC
+Note=ran 0 min ago
+@@bd:usage
+0.24 0.10 0.03 1/242 8500
+Mem: 4095565824 473661440
+Filesystem 1B-blocks Used Available
+/ 19682557952 2626043904 17039736832
+@@bd:end lima.inside 0 prod
+@@bd:begin docker.ps
+{"ID":"2feba094f62e","Names":"one-off","Image":"alpine:3.20","State":"running","Status":"Up 5 minutes","Ports":"","RunningFor":"23 minutes ago","CreatedAt":"2026-12-19 12:09:11 +0000 UTC","Labels":""}
+{"ID":"fb7c9a388550","Names":"shop-gateway-1","Image":"alpine:3.20","State":"running","Status":"Up 5 minutes","Ports":"0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp","RunningFor":"23 minutes ago","CreatedAt":"2026-12-19 12:09:11 +0000 UTC","Labels":"com.docker.compose.project=shop,com.docker.compose.service=gateway"}
+{"ID":"1e1a1bb6aef2","Names":"shop-worker-1","Image":"alpine:3.20","State":"running","Status":"Up 5 minutes","Ports":"","RunningFor":"23 minutes ago","CreatedAt":"2026-12-19 12:09:10 +0000 UTC","Labels":"com.docker.compose.project=shop,com.docker.compose.service=worker"}
+@@bd:end docker.ps 0
+@@bd:begin docker.stats
+{"Name":"one-off","CPUPerc":"0.00%","MemUsage":"324KiB / 3.814GiB","NetIO":"1.16kB / 126B","BlockIO":"0B / 0B","PIDs":"1"}
+{"Name":"shop-gateway-1","CPUPerc":"0.00%","MemUsage":"512KiB / 3.814GiB","NetIO":"59.2kB / 21.1kB","BlockIO":"0B / 0B","PIDs":"2"}
+{"Name":"shop-worker-1","CPUPerc":"0.00%","MemUsage":"408KiB / 3.814GiB","NetIO":"58.1kB / 20.7kB","BlockIO":"98.3kB / 0B","PIDs":"1"}
+@@bd:end docker.stats 0

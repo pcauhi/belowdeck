@@ -1,0 +1,33 @@
+{
+  "poll": { "open": 5, "closed": 30 },
+  "machines": [
+    {
+      "id": "dev",
+      "name": "Dev Mac",
+      "connection": "local",
+      "role": "development",
+      "allowActions": true,
+      "sources": ["lima", "docker", "launchd", "ports"],
+      "note": "This Mac · development"
+    },
+    {
+      "id": "prod",
+      "name": "Prod mini",
+      "connection": { "ssh": "prod-mini" },
+      "role": "production",
+      "sources": ["lima", "docker", "launchd", "ports"],
+      "note": "Production"
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop",
+      "connection": { "ssh": "laptop" },
+      "enabled": false
+    }
+  ],
+  "launchd": { "labels": ["com.example.*"], "hide": [] },
+  "lima": { "units": { "agent-vm": ["my-agent.service"] } },
+  "checks": [
+    { "name": "Staging ping", "machine": "dev", "url": "https://staging.example.com/health", "expect": 200, "every": 60 }
+  ]
+}

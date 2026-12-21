@@ -1,0 +1,6 @@
+{"CreatedAt":"2026-12-17 13:44:12.981648293 +1100 AEDT","Driver":"bridge","ID":"52895aef81a9","IPv4":"true","IPv6":"false","Internal":"false","Labels":"","Name":"bridge","Scope":"local"}
+{"CreatedAt":"2026-12-01 10:56:53.895862708 +1100 AEDT","Driver":"host","ID":"0f859a3478d7","IPv4":"true","IPv6":"false","Internal":"false","Labels":"","Name":"host","Scope":"local"}
+{"CreatedAt":"2026-12-01 10:56:53.886751083 +1100 AEDT","Driver":"null","ID":"edaa731b4837","IPv4":"true","IPv6":"false","Internal":"false","Labels":"","Name":"none","Scope":"local"}
+{"CreatedAt":"2026-12-01 17:09:24.489404342 +1100 AEDT","Driver":"bridge","ID":"9852d2c2faab","IPv4":"true","IPv6":"false","Internal":"false","Labels":"com.docker.compose.network=egress,com.docker.compose.project=store","Name":"store_egress","Scope":"local"}
+{"CreatedAt":"2026-12-01 17:09:24.490224383 +1100 AEDT","Driver":"bridge","ID":"b8c09c8b8114","IPv4":"true","IPv6":"false","Internal":"true","Labels":"com.docker.compose.network=internal,com.docker.compose.project=store","Name":"store_internal","Scope":"local"}
+{"CreatedAt":"2026-12-01 10:59:04.693590049 +1100 AEDT","Driver":"bridge","ID":"b3b24d6729a3","IPv4":"true","IPv6":"false","Internal":"false","Labels":"com.docker.compose.network=default,com.docker.compose.project=store","Name":"store_default","Scope":"local"}

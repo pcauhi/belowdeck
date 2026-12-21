@@ -1,0 +1,6 @@
+{"__REALTIME_TIMESTAMP": "1797570003525290", "PRIORITY": "6", "_SYSTEMD_UNIT": "ssh.service", "SYSLOG_IDENTIFIER": "sshd", "_PID": "1032", "MESSAGE": "Connection closed by 192.0.2.2 port 31520 [preauth]"}
+{"__REALTIME_TIMESTAMP": "1797570003576012", "PRIORITY": "6", "_SYSTEMD_UNIT": "ssh.service", "SYSLOG_IDENTIFIER": "sshd", "_PID": "1034", "MESSAGE": "Accepted publickey for dev from 192.0.2.2 port 26010 ssh2: ED25519 SHA256:REDACTED"}
+{"__REALTIME_TIMESTAMP": "1797570003576961", "PRIORITY": "6", "_SYSTEMD_UNIT": "ssh.service", "SYSLOG_IDENTIFIER": "sshd", "_PID": "1034", "MESSAGE": "pam_unix(sshd:session): session opened for user dev(uid=501) by dev(uid=0)"}
+{"__REALTIME_TIMESTAMP": "1797570003832263", "PRIORITY": "6", "_SYSTEMD_UNIT": "ssh.service", "SYSLOG_IDENTIFIER": "sshd", "_PID": "1034", "MESSAGE": "pam_unix(sshd:session): session closed for user dev"}
+{"__REALTIME_TIMESTAMP": "1797570003875248", "PRIORITY": "6", "_SYSTEMD_UNIT": "ssh.service", "SYSLOG_IDENTIFIER": "sshd", "_PID": "1198", "MESSAGE": "Accepted publickey for dev from 192.0.2.2 port 64360 ssh2: ED25519 SHA256:REDACTED"}
+{"__REALTIME_TIMESTAMP": "1797570003875874", "PRIORITY": "6", "_SYSTEMD_UNIT": "ssh.service", "SYSLOG_IDENTIFIER": "sshd", "_PID": "1198", "MESSAGE": "pam_unix(sshd:session): session opened for user dev(uid=501) by dev(uid=0)"}

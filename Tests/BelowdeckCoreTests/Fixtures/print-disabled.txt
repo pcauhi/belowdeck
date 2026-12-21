@@ -1,0 +1,12 @@
+
+	disabled services = {
+		"com.example.notes-snapshot" => enabled
+		"com.apple.ManagedClientAgent.enrollagent" => disabled
+		"com.ollama.ollama" => enabled
+		"com.apple.Siri.agent" => enabled
+		"com.example.notes-collect" => enabled
+		"com.example.notes-tidy" => enabled
+		"com.apple.FolderActionsDispatcher" => enabled
+		"com.apple.appleseed.seedusaged.postinstall" => disabled
+		"com.apple.ScriptMenuApp" => disabled
+	}

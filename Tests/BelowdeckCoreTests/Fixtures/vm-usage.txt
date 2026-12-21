@@ -1,0 +1,6 @@
+0.01 0.02 0.00 1/208 21590
+               total        used        free      shared  buff/cache   available
+Mem:      8308154368  1082777600   939732992     1024000  6502432768  7225376768
+Swap:              0           0           0
+Filesystem       1B-blocks        Used   Available Use% Mounted on
+/dev/vda1      61285326848 13265666048 48002883584  22% /
