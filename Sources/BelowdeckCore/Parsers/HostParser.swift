@@ -11,14 +11,17 @@ public enum HostParser {
             } else if l.hasPrefix("CPU usage:"), let idle = percent(before: "% idle", in: l) {
                 m.cpu = max(0, 100 - idle)   // the last sample wins: top's first one is since boot
             } else if l.hasPrefix("System-wide memory free percentage:") {
-                m.memFreePercent = Int(l.filter(\.isNumber))
+                // The number before the % sign, and only if it can be a percentage.
+                m.memFreePercent = l.split(separator: " ").last.flatMap { Int($0.dropLast($0.hasSuffix("%") ? 1 : 0)) }
+                    .flatMap { (0...100).contains($0) ? $0 : nil }
             } else if !l.isEmpty, l.allSatisfy(\.isNumber) {
                 m.memTotal = Int64(l)
             } else if l.hasSuffix("/System/Volumes/Data") {
                 let f = l.split(separator: " ")
                 if f.count >= 6, let used = Int64(f[2]), let free = Int64(f[3]) {
-                    m.diskUsed = used * 1024
-                    m.diskFree = free * 1024
+                    // A broken or hostile machine can send any number; one too big to be a disk is ignored.
+                    let (u, a) = used.multipliedReportingOverflow(by: 1024), (n, b) = free.multipliedReportingOverflow(by: 1024)
+                    if !a, !b, used >= 0, free >= 0 { m.diskUsed = u; m.diskFree = n }
                 }
             }
         }

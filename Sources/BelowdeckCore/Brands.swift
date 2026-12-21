@@ -126,7 +126,7 @@ public enum Brands {
             return name.deletingPathExtension.lowercased()
         })
         var marks: [String: Brand] = [:]
-        for stem in stems {
+        for stem in stems.sorted(by: { $0.count < $1.count }) {   // "acme" first, so a light/dark pair replaces it
             var word = stem
             var adaptive = false
             if stem.hasSuffix("-light"), stems.contains(stem.dropLast(6) + "-dark") {

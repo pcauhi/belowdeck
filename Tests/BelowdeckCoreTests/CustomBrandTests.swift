@@ -29,6 +29,13 @@ import Testing
         #expect(found?.folder?.standardizedFileURL == dir.standardizedFileURL)
     }
 
+    @Test func aPairWinsOverASingleFileOfTheSameName() throws {
+        for _ in 0..<20 {
+            let custom = Brands.custom(in: try Self.folder(["acme.svg", "acme-light.svg", "acme-dark.svg"]))
+            #expect(custom["acme"]?.style == .color(adaptive: true))
+        }
+    }
+
     @Test func otherFilesAndAMissingFolderAreIgnored() throws {
         let dir = try Self.folder(["notes.txt", ".DS_Store", "half-dark.svg", "two words.svg"])
         #expect(Brands.custom(in: dir).isEmpty)

@@ -114,3 +114,16 @@ Filesystem   1024-blocks      Used Available Capacity iused ifree %iused  Mounte
         #expect(mem.text == "Memory short")
     }
 }
+
+@Suite struct HostileHostTests {
+    @Test func absurdDiskFiguresDoNotCrash() {
+        let h = HostParser.metrics("/dev/disk3s5 1 9223372036854775807 1 1% 0 0 0% /System/Volumes/Data")
+        #expect(h.diskUsed == nil)
+        #expect(HostMetrics(diskUsed: .max, diskFree: .max).diskFull == false)
+    }
+
+    @Test func onlyThePercentageIsReadAsFreeMemory() {
+        #expect(HostParser.metrics("System-wide memory free percentage: 1 of 2: 12%").memFreePercent == 12)
+        #expect(HostParser.metrics("System-wide memory free percentage: 4000%").memFreePercent == nil)
+    }
+}

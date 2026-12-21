@@ -19,8 +19,9 @@ public struct HostMetrics: Sendable, Hashable, Codable {
 
     /// Rounded up, as `df` shows its Capacity column.
     public var diskUsedPercent: Int? {
-        guard let used = diskUsed, let free = diskFree, used + free > 0 else { return nil }
-        return Int((Double(used) * 100 / Double(used + free)).rounded(.up))
+        guard let used = diskUsed, let free = diskFree, used >= 0, free >= 0 else { return nil }
+        let total = Double(used) + Double(free)
+        return total > 0 ? Int((Double(used) * 100 / total).rounded(.up)) : nil
     }
 
     public var diskFull: Bool { (diskUsedPercent ?? 0) > 90 }

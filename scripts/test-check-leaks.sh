@@ -33,6 +33,17 @@ repo; base=$(git rev-parse HEAD); echo zebra > "$TMP/terms"; say x x "$REAL"; ex
 repo; base=$(git rev-parse HEAD); echo zebra > "$TMP/terms"; say fine x; expect pass "a clean commit range" --commits "$base..HEAD"
 repo; rm "$TMP/terms"; expect fail "a required word list that is missing" --require-terms
 
+# A NUL byte late in one file must not blind the check to everything else.
+repo; { printf 'a%.0s' {1..9000}; printf '\n\0\n'; } > 0big.txt; git add 0big.txt; say "ssh 100.101"".102.103" h; expect fail "a late NUL byte in another file"
+base=$(git rev-parse HEAD~2); expect fail "a late NUL byte, commit mode" --commits "$base..HEAD"
+repo; say "zebra2 and zebra_box" s; echo zebra > "$TMP/terms"; expect fail "a private word next to digits or underscores"
+repo; say "the zebra" s; printf 'zebra\r\n' > "$TMP/terms"; expect fail "a word list with Windows line endings"
+repo; base=$(git rev-parse HEAD); echo zebra > "$TMP/terms"; echo x > x; git add x; git -c user.name="Zebra Person" -c user.email=$SAFE commit -qm x
+expect fail "a private word in the author name" --commits "$base..HEAD"
+repo; say "key sk_live_$(printf 'a%.0s' {1..24})" k; expect fail "a live payment key"
+repo; say "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5$(printf 'a%.0s' {1..40}) me" k; expect fail "an SSH public key"
+repo; rm "$TMP/terms"; N=$((N + 1)); BELOWDECK_PRIVATE_TERMS="$TMP/terms" bash "$CHECK" > "$TMP/out" 2>&1; grep -q "were not checked" "$TMP/out" || { echo "not ok: silent about a missing word list"; FAIL=1; }
+
 # The hook, through a real push.
 HERE=$(dirname "$CHECK")
 repo; git init -q --bare "$TMP/remote.git"; rm -rf "$TMP/r/scripts"; mkdir scripts .githooks
