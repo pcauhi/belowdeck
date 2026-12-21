@@ -55,7 +55,7 @@ else
   COMMITS=$(git rev-list $RANGE) || exit 2   # unquoted: "A..B" or "A --not --remotes=x"
   for c in $COMMITS; do
     short=${c:0:7}
-    git show -m --first-parent --format= --no-color "$c" | grep -E '^\+' > "$WORK/text"
+    git show -m --first-parent --format= --no-color "$c" | grep -aE '^\+' > "$WORK/text"
     git show -m --first-parent --format= --name-only "$c" >> "$WORK/text"
     git log -1 --format='%an%n%cn%n%B' "$c" >> "$WORK/text"
     scan "commit $short" "$WORK/text"

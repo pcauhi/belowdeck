@@ -35,7 +35,7 @@ repo; rm "$TMP/terms"; expect fail "a required word list that is missing" --requ
 
 # A NUL byte late in one file must not blind the check to everything else.
 repo; { printf 'a%.0s' {1..9000}; printf '\n\0\n'; } > 0big.txt; git add 0big.txt; say "ssh 100.101"".102.103" h; expect fail "a late NUL byte in another file"
-base=$(git rev-parse HEAD~2); expect fail "a late NUL byte, commit mode" --commits "$base..HEAD"
+base=$(git rev-parse HEAD~1); expect fail "a late NUL byte, commit mode" --commits "$base..HEAD"; cp "$TMP/out" "$TMP/nul"
 repo; say "zebra2 and zebra_box" s; echo zebra > "$TMP/terms"; expect fail "a private word next to digits or underscores"
 repo; say "the zebra" s; printf 'zebra\r\n' > "$TMP/terms"; expect fail "a word list with Windows line endings"
 repo; base=$(git rev-parse HEAD); echo zebra > "$TMP/terms"; echo x > x; git add x; git -c user.name="Zebra Person" -c user.email=$SAFE commit -qm x
@@ -54,4 +54,5 @@ N=$((N + 1)); push main || { echo "not ok: clean push of a new branch"; cat "$TM
 say "the zebra" s; N=$((N + 1)); push main && { echo "not ok: push with a private word went through"; FAIL=1; }
 N=$((N + 1)); push other && { echo "not ok: new branch with a private word went through"; FAIL=1; }
 
+grep -q "private network address" "$TMP/nul" || { echo "not ok: commit mode missed the address beside a NUL"; FAIL=1; }
 echo "$N checks, $([[ $FAIL == 0 ]] && echo all passed || echo FAILURES)"; exit $FAIL
