@@ -61,19 +61,23 @@ public struct MachineSnapshot: Sendable {
 
     public var checks: [CheckResult]
 
+    /// The Mac's own figures; nil when the poll brought none back.
+    public var host: HostMetrics?
+
     public init(reachable: Bool = true, error: String? = nil, updated: Date = Date(), took: TimeInterval = 0,
                 docker: SourceState = .off, dockerContext: String? = nil, containers: [Container] = [],
                 stats: [String: ContainerStats] = [:], volumes: [Volume] = [], images: [DockerImage] = [],
                 networks: [DockerNetwork] = [], builds: [Build] = [], lima: SourceState = .off, vms: [VM] = [],
                 disks: [VMDisk] = [], limaImages: [LimaImage] = [], services: [VMService] = [], usage: [String: VMUsage] = [:],
                 launchd: SourceState = .off, jobs: [Job] = [], ports: SourceState = .off, listening: [ListeningPort] = [],
-                checks: [CheckResult] = []) {
+                checks: [CheckResult] = [], host: HostMetrics? = nil) {
         self.reachable = reachable; self.error = error; self.updated = updated; self.took = took
         self.docker = docker; self.dockerContext = dockerContext; self.containers = containers; self.stats = stats
         self.volumes = volumes; self.images = images; self.networks = networks; self.builds = builds
         self.lima = lima; self.vms = vms; self.disks = disks; self.limaImages = limaImages; self.services = services
         self.usage = usage; self.launchd = launchd; self.jobs = jobs; self.ports = ports; self.listening = listening
         self.checks = checks
+        self.host = host
     }
 
     public static func unreachable(_ message: String) -> MachineSnapshot {

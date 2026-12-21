@@ -77,8 +77,18 @@ public enum Script {
         if o.sources.contains(.ports) {
             s.append(section("ports", "lsof -nP -iTCP -sTCP:LISTEN"))
         }
+        s.append(section("host", host))
         return s.joined(separator: "\n") + "\n"
     }
+
+    /// The Mac itself: GPU, CPU, memory and the data volume. None of these need a password.
+    static let host = [
+        "ioreg -r -d 1 -c IOAccelerator | grep -o '\"Device Utilization %\"=[0-9]*'",
+        "top -l 2 -n 0 -s 1 | grep 'CPU usage'",
+        "sysctl -n hw.memsize",
+        "memory_pressure -Q",
+        "df -k /System/Volumes/Data",
+    ].joined(separator: "; ")
 
     /// The read-only probe run inside each running VM: services, then load, memory and disk.
     static func inside(units: [String]) -> String {

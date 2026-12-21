@@ -204,13 +204,14 @@ struct PanelView: View {
     private var header: some View {
         let t = Theme(scheme)
         let problems = store.problemCount
-        var sub = problems > 0 ? plural(problems, "problem") : "All good"
+        let warned = store.hostWarningLine
+        var sub = problems > 0 ? plural(problems, "problem") : warned ?? "All good"
         sub += " · \(plural(store.enabledMachines.count, "machine")) · \(plural(store.itemCount, "item"))"
         if store.enabledMachines.isEmpty { sub = "Not watching anything" }
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Belowdeck").font(.system(size: 15, weight: .semibold))
-                Text(sub).font(.system(size: 12)).foregroundStyle(problems > 0 ? t.redText : t.fg2).lineLimit(1)
+                Text(sub).font(.system(size: 12)).foregroundStyle(problems > 0 ? t.redText : warned != nil ? t.orangeText : t.fg2).lineLimit(1)
             }
             Spacer()
             CircleButton(symbol: "arrow.clockwise", help: "Refresh now", size: 28) { store.refreshAll() }
@@ -258,7 +259,7 @@ struct PanelView: View {
         .opacity(m.enabled ? 1 : 0.85)
         .help(m.enabled ? "Show \(m.name)" : "Off. Switch it on in Settings → Machines.")
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(m.name), \(m.enabled ? status.label : "off"), \(store.summary(m))")
+        .accessibilityLabel("\(m.name), \(m.enabled ? store.statusLabel(m) : "off"), \(store.summary(m))")
         .accessibilityAddTraits(.isButton)
     }
 
@@ -343,6 +344,9 @@ struct MachineCard: View {
         if n > 0 {
             Text(plural(n, "problem")).font(.system(size: 11, weight: .semibold)).foregroundStyle(t.redText)
                 .padding(.horizontal, 8).padding(.vertical, 3).background(t.redBG, in: Capsule()).fixedSize()
+        } else if let why = store.hostWarnings[machine.id]?.text {
+            Text(why).font(.system(size: 11, weight: .semibold)).foregroundStyle(t.orangeText)
+                .padding(.horizontal, 8).padding(.vertical, 3).background(t.orangeBG, in: Capsule()).fixedSize()
         } else if machine.role == .production {
             LockPill(text: "View only")
         } else if s?.reachable == true {
@@ -354,6 +358,7 @@ struct MachineCard: View {
     @ViewBuilder private func sections(_ s: MachineSnapshot) -> some View {
         let src = Set(machine.sources)
         let services = s.services
+        HostMetricsView(host: s.host, history: store.hostHistory[machine.id], warning: store.hostWarnings[machine.id])
         if src.contains(.lima), s.lima.kind != .missing, !s.vms.isEmpty || !s.lima.isOK {
             let rows = Entries.page(.machines, s, store: store, machineID: machine.id)
             section("Computers", count: s.vms.count, tool: "Lima", rows: rows, services: services, limit: 3, page: .machines,

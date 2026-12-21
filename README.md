@@ -51,6 +51,8 @@ dot that turns red when something needs me. That's Belowdeck: the part of the sh
 
 - **Menu bar icon** that tells you at a glance: plain when all is good, a red count when something is down, an orange
   mark when Belowdeck itself needs you (a bad config, a production machine not answering).
+- **The Mac itself** on each machine's card: CPU, GPU and memory with small graphs, and disk space. The icon warns
+  when a disk is over 90% full or memory is running short.
 - **Panel** grouped by machine: Computers (Lima VMs), Apps (containers), Background jobs (launchd) and Checks, with
   sparklines, and a detail view with stats, services and logs without leaving the menu. The panel is its own window
   that always fits its content.
