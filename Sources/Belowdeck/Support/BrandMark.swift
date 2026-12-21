@@ -16,13 +16,16 @@ enum BrandImages {
         return FileManager.default.fileExists(atPath: src.path) ? src : nil
     }()
 
-    static func image(_ name: String) -> NSImage? {
-        if let i = cache[name] { return i }
-        guard let dir = directory else { return nil }
+    static func image(_ name: String, in folder: URL? = nil) -> NSImage? {
+        guard let dir = folder ?? directory else { return nil }
+        let key = dir.appendingPathComponent(name).path
+        if let i = cache[key] { return i }
+        // Your own files may be spelled "Acme.svg"; the mark's name is lower case.
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
         for ext in ["svg", "png", "pdf"] {
-            let u = dir.appendingPathComponent("\(name).\(ext)")
-            if let img = NSImage(contentsOf: u) {
-                cache[name] = img
+            guard let file = files.first(where: { $0.lowercased() == "\(name).\(ext)" }) else { continue }
+            if let img = NSImage(contentsOf: dir.appendingPathComponent(file)) {
+                cache[key] = img
                 return img
             }
         }
@@ -31,8 +34,8 @@ enum BrandImages {
 
     static func image(for brand: Brand, dark: Bool) -> NSImage? {
         switch brand.style {
-        case .color(adaptive: true): return image("\(brand.id)-\(dark ? "dark" : "light")")
-        default: return image(brand.id)
+        case .color(adaptive: true): return image("\(brand.id)-\(dark ? "dark" : "light")", in: brand.folder)
+        default: return image(brand.id, in: brand.folder)
         }
     }
 }

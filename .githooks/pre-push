@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Checks every commit about to be pushed with scripts/check-leaks.sh. Turn on once per clone:
+#   git config core.hooksPath .githooks
+# Maintainers also: git config belowdeck.requireTerms true
+remote=$1
+root=$(git rev-parse --show-toplevel)
+args=()
+[[ $(git config --bool belowdeck.requireTerms) == true ]] && args=(--require-terms)
+while read -r _ sha _ old; do
+  [[ $sha =~ ^0+$ ]] && continue   # deleting a branch publishes nothing
+  if [[ ! $old =~ ^0+$ ]] && git cat-file -e "$old^{commit}" 2>/dev/null; then
+    range="$old..$sha"
+  else
+    range="$sha --not --remotes=$remote"
+  fi
+  bash "$root/scripts/check-leaks.sh" ${args[@]+"${args[@]}"} --commits "$range" || exit 1
+done

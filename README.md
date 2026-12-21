@@ -131,6 +131,14 @@ in a session. You can still edit the file by hand; changes are picked up within 
 - `launchd.labels` picks the jobs you care about (`*` wildcards). Empty shows everything but Apple's.
 - `lima.units` names the systemd units to watch inside each VM; by default Belowdeck shows every non-stock service.
 
+Your own logos live outside it too: put `acme.svg` (or `acme-light.svg` and `acme-dark.svg`) in
+`~/Library/Application Support/Belowdeck/Brands/` and anything with "acme" in its name shows it. SVG, PNG or PDF,
+read at launch.
+
+Before contributing, turn on the leak check, which stops keys, private addresses and email addresses at `git push`:
+`git config core.hooksPath .githooks`. List your own names and hosts, one per line, in
+`~/.config/belowdeck/private-terms` and it stops those too.
+
 Your `config.json` lives outside the repository. `config.json`, `config.local.json` and `.env` are also gitignored, so a
 copy of your settings in a checkout isn't committed by accident.
 
