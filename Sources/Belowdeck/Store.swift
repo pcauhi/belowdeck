@@ -13,6 +13,12 @@ struct ActivityEvent: Identifiable, Hashable {
     var status: Status
 }
 
+struct HostHistory {
+    var cpu: [Double] = []
+    var gpu: [Double] = []
+    var mem: [Double] = []
+}
+
 /// What the menu bar icon shows.
 enum IconState: Equatable {
     case good
@@ -39,6 +45,9 @@ final class Store: ObservableObject {
     @Published private(set) var latencyHistory: [String: [Double]] = [:]
     /// Memory and load per VM. Key: "machine/vm".
     @Published private(set) var usageHistory: [String: [VMUsage]] = [:]
+    /// CPU, GPU and memory per machine, for the graphs on its card.
+    @Published private(set) var hostHistory: [String: HostHistory] = [:]
+    @Published private(set) var hostWarnings: [String: HostWarning] = [:]
     @Published var toast: String?
 
     /// Whether the panel or the dashboard is on screen; polls run faster then.
@@ -154,6 +163,15 @@ final class Store: ObservableObject {
     private func apply(_ snap: MachineSnapshot, to m: Config.Machine) {
         if let old = snapshots[m.id] { diff(old, snap, machine: m.name) }
         snapshots[m.id] = snap
+        // A machine that answered without the Mac's figures (a cut-off poll) keeps its warning.
+        hostWarnings[m.id, default: HostWarning()].update(snap.reachable ? snap.host ?? HostMetrics() : nil)
+        if let host = snap.host {
+            var h = hostHistory[m.id] ?? HostHistory()
+            if let v = host.cpu { push(&h.cpu, v) }
+            if let v = host.gpu { push(&h.gpu, v) }
+            if let v = host.memUsedPercent { push(&h.mem, Double(v)) }
+            hostHistory[m.id] = h
+        }
         for (name, s) in snap.stats {
             push(&cpuHistory["\(m.id)/\(name)", default: []], s.cpuPercent)
         }
@@ -232,6 +250,7 @@ final class Store: ObservableObject {
         guard let s = snapshots[m.id] else { return .unknown }
         if !s.reachable { return m.role == .production ? .degraded : .idle }
         if !s.problems.isEmpty { return .down }
+        if hostWarnings[m.id]?.active == true { return .degraded }
         return .ok
     }
 
@@ -243,6 +262,7 @@ final class Store: ObservableObject {
         if problemCount > 0 { return .down(problemCount) }
         // An unreachable production machine needs you; an asleep laptop doesn't.
         if configError != nil { return .needsYou }
+        if enabledMachines.contains(where: { hostWarnings[$0.id]?.active == true }) { return .needsYou }
         if enabledMachines.contains(where: { m in m.role == .production && snapshots[m.id]?.reachable == false }) { return .needsYou }
         return .good
     }
@@ -250,6 +270,18 @@ final class Store: ObservableObject {
     var itemCount: Int { enabledMachines.reduce(0) { $0 + (snapshots[$1.id]?.itemCount ?? 0) } }
 
     var lastUpdated: Date? { snapshots.values.filter(\.reachable).map(\.updated).max() }
+
+    /// `status(of:)` in words. A warned Mac says why, not the generic label for its orange dot.
+    func statusLabel(_ m: Config.Machine) -> String {
+        let s = status(of: m)
+        if s == .degraded, let why = hostWarnings[m.id]?.text { return why }
+        return s.label
+    }
+
+    /// The first warned machine, for the panel's header.
+    var hostWarningLine: String? {
+        enabledMachines.lazy.compactMap { m in self.hostWarnings[m.id]?.text.map { "\(m.name): \($0.lowercased())" } }.first
+    }
 
     /// What sits under a machine's name: "This Mac · development", "Asleep · last seen 20:52".
     func subtitle(_ m: Config.Machine) -> String {
@@ -270,6 +302,7 @@ final class Store: ObservableObject {
         guard let s = snapshots[m.id] else { return polling.contains(m.id) ? "Connecting…" : "Waiting" }
         guard s.reachable else { return s.error ?? "Not answering" }
         var parts = [m.note ?? (m.connection.isLocal ? "This Mac" : m.role.rawValue.capitalized)]
+        if let why = hostWarnings[m.id]?.text { parts.insert(why, at: 0) }
         if !s.vms.isEmpty { parts.append(plural(s.vms.count, "VM")) }
         if s.docker.isOK { parts.append(plural(s.containers.filter { $0.state == "running" }.count, "app")) }
         if !s.problems.isEmpty { parts.append(plural(s.problems.count, "problem")) }
@@ -433,6 +466,11 @@ final class Store: ObservableObject {
         for (i, c) in (snapshots["studio"]?.containers ?? []).enumerated() where c.state == "running" {
             let s = snapshots["studio"]?.stats[c.name]?.cpuPercent ?? 1
             cpuHistory["studio/\(c.name)"] = series(Double(i), s, max(0.4, s * 0.5))
+        }
+        for (i, m) in config.machines.enumerated() {
+            guard let h = snapshots[m.id]?.host else { continue }
+            hostHistory[m.id] = HostHistory(cpu: series(Double(i) + 11, h.cpu ?? 1, 8), gpu: series(Double(i) + 13, h.gpu ?? 0, 4),
+                                            mem: series(Double(i) + 17, Double(h.memUsedPercent ?? 0), 3))
         }
         latencyHistory["Staging ping"] = series(3, 84, 20)
         latencyHistory["API health"] = series(5, 9, 3)

@@ -55,10 +55,10 @@ import Testing
 
     @Test func editsKeepUnknownMachineKeys() throws {
         var doc = try ConfigDocument(data: Data(handWritten.utf8))
-        try doc.updateMachine(id: "build") { $0.name = "Forge"; $0.allowActions = false; $0.sources = [.docker, .launchd] }
+        try doc.updateMachine(id: "build") { $0.name = "Build box"; $0.allowActions = false; $0.sources = [.docker, .launchd] }
         let build = doc.json["machines"]!.arrayValue![0]
         #expect(build["color"]?.stringValue == "teal")
-        #expect(build["name"]?.stringValue == "Forge")
+        #expect(build["name"]?.stringValue == "Build box")
         #expect(build["allowActions"]?.boolValue == false)
         #expect(build["sources"]?.arrayValue?.compactMap(\.stringValue) == ["docker", "launchd"])
         // Changing the role keeps the ssh object's extra keys: the connection didn't change.

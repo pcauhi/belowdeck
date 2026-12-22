@@ -179,6 +179,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             print("   launchd: \(s.launchd.kind) jobs=\(s.jobs.count) problems=\(s.jobs.filter { $0.status == .down }.map(\.label))")
             print("   ports: \(s.listening.count) listening")
             print("   problems: \(s.problems)")
+            let h = s.host
+            print("   host: cpu=\(h?.cpu.map { String(format: "%.0f%%", $0) } ?? "-") gpu=\(h?.gpu.map { String(format: "%.0f%%", $0) } ?? "-") mem=\(h?.memUsedPercent.map { "\($0)%" } ?? "-") disk=\(h?.diskUsedPercent.map { "\($0)%" } ?? "-") free=\(h?.diskFree.map { "\($0 / 1_000_000_000) GB" } ?? "-")")
         }
         exit(0)
     }

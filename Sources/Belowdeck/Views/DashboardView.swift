@@ -199,7 +199,7 @@ struct Sidebar: View {
         .buttonStyle(.plain)
         .help(store.subtitle(m))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([m.name, store.status(of: m).label, tag].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([m.name, store.statusLabel(m), tag].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 

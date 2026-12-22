@@ -130,8 +130,8 @@ public enum Demo {
             checks: [
                 CheckResult(name: "Staging ping", url: "https://staging.example.com/health", code: 200, latencyMs: 84, expected: 200),
                 CheckResult(name: "API health", url: "http://127.0.0.1:8080/health", code: 200, latencyMs: 9, expected: 200),
-            ]
-        )
+            ],
+            host: HostMetrics(cpu: 34, gpu: 12, memTotal: 68_719_476_736, memFreePercent: 60, diskUsed: 686_000_000_000, diskFree: 281_000_000_000))
     }
 
     static var prod: MachineSnapshot {
@@ -155,8 +155,8 @@ public enum Demo {
             services: [VMService(vm: "devbox", unit: "app-server.service", activeState: "active", subState: "running", mainPID: 1022)],
             launchd: .ok,
             jobs: [Job(label: "com.example.backup", pid: nil, lastExit: 0), Job(label: "com.example.boot-watchdog", pid: 488, lastExit: 0)],
-            ports: .ok
-        )
+            ports: .ok,
+            host: HostMetrics(cpu: 9, gpu: 0, memTotal: 17_179_869_184, memFreePercent: 38, diskUsed: 142_000_000_000, diskFree: 352_000_000_000))
     }
 
     /// Log lines for the demo detail views.

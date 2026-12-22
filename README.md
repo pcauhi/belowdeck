@@ -51,6 +51,8 @@ dot that turns red when something needs me. That's Belowdeck: the part of the sh
 
 - **Menu bar icon** that tells you at a glance: plain when all is good, a red count when something is down, an orange
   mark when Belowdeck itself needs you (a bad config, a production machine not answering).
+- **The Mac itself** on each machine's card: CPU, GPU and memory with small graphs, and disk space. The icon warns
+  when a disk is over 90% full or memory is running short.
 - **Panel** grouped by machine: Computers (Lima VMs), Apps (containers), Background jobs (launchd) and Checks, with
   sparklines, and a detail view with stats, services and logs without leaving the menu. The panel is its own window
   that always fits its content.
@@ -128,6 +130,14 @@ in a session. You can still edit the file by hand; changes are picked up within 
 - `sources` limits what is read on a machine: any of `lima`, `docker`, `launchd`, `ports`.
 - `launchd.labels` picks the jobs you care about (`*` wildcards). Empty shows everything but Apple's.
 - `lima.units` names the systemd units to watch inside each VM; by default Belowdeck shows every non-stock service.
+
+Your own logos live outside it too: put `acme.svg` (or `acme-light.svg` and `acme-dark.svg`) in
+`~/Library/Application Support/Belowdeck/Brands/` and anything with "acme" in its name shows it. SVG, PNG or PDF,
+read at launch.
+
+Before contributing, turn on the leak check, which stops keys, private addresses and email addresses at `git push`:
+`git config core.hooksPath .githooks`. List your own names and hosts, one per line, in
+`~/.config/belowdeck/private-terms` and it stops those too.
 
 Your `config.json` lives outside the repository. `config.json`, `config.local.json` and `.env` are also gitignored, so a
 copy of your settings in a checkout isn't committed by accident.

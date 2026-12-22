@@ -17,6 +17,8 @@ public struct Brand: Sendable, Hashable, Identifiable {
     public let id: String
     public let title: String
     public let style: Style
+    /// Set for your own marks: where the files are. Built-in marks ship inside the app.
+    public var folder: URL?
 
     public init(_ id: String, _ title: String, _ style: Style) {
         self.id = id; self.title = title; self.style = style
@@ -111,14 +113,43 @@ public enum Brands {
         "puppeteer": "puppeteer",
     ]
 
+    /// Your own marks, read once at launch from `~/Library/Application Support/Belowdeck/Brands`.
+    public static let yours = custom(in: Config.directory.appendingPathComponent("Brands"))
+
+    /// `acme.svg` marks every name containing the word "acme". `acme-light` and `acme-dark` make one mark that
+    /// follows the appearance. SVG, PNG and PDF; a name of more than one word is ignored.
+    public static func custom(in folder: URL) -> [String: Brand] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        let stems = Set(files.compactMap { file -> String? in
+            let name = file as NSString
+            guard ["svg", "png", "pdf"].contains(name.pathExtension.lowercased()) else { return nil }
+            return name.deletingPathExtension.lowercased()
+        })
+        var marks: [String: Brand] = [:]
+        for stem in stems.sorted(by: { $0.count < $1.count }) {   // "acme" first, so a light/dark pair replaces it
+            var word = stem
+            var adaptive = false
+            if stem.hasSuffix("-light"), stems.contains(stem.dropLast(6) + "-dark") {
+                word = String(stem.dropLast(6))
+                adaptive = true
+            }
+            guard words(word) == [word] else { continue }
+            var mark = Brand(word, word.capitalized, .color(adaptive: adaptive))
+            mark.folder = folder
+            marks[word] = mark
+        }
+        return marks
+    }
+
     /// Lower-case words of a name: `ghcr.io/acme/shop-api:1.2` → `ghcr io acme shop api 1 2`.
     static func words(_ s: String) -> [String] {
         s.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
     }
 
     /// The first word that names a product. `pg`, `pg17` and the like read as PostgreSQL.
-    static func match(_ words: [String]) -> Brand? {
+    static func match(_ words: [String], custom: [String: Brand] = yours) -> Brand? {
         for w in words {
+            if let mine = custom[w] { return mine }
             if let id = keywords[w] { return byID[id] }
             if w.hasPrefix("pg"), w.count <= 4, w.dropFirst(2).allSatisfy(\.isNumber) { return byID["postgresql"] }
         }

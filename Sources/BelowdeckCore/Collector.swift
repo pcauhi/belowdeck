@@ -90,6 +90,8 @@ public enum Collector {
             s.ports = .ok
             s.listening = MacParser.listening(ports.output)
         }
+        // The Mac itself. One failing command only loses its own figure, so the status is ignored.
+        s.host = by["host"].map { HostParser.metrics($0.output) }
         return s
     }
 

@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: No keys, addresses or emails in the tree
+        run: bash scripts/test-check-leaks.sh && bash scripts/check-leaks.sh
       - name: Build
         run: swift build
       - name: Test
