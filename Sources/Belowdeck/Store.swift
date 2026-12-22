@@ -154,7 +154,8 @@ final class Store: ObservableObject {
             snap = .unreachable("Timed out")
         } else {
             snap = Collector.snapshot(from: Script.sections(result.stdout), options: opts, config: config,
-                                      previous: snapshots[m.id], took: Date().timeIntervalSince(started))
+                                      previous: snapshots[m.id], took: Date().timeIntervalSince(started),
+                                      complete: !result.timedOut && result.status == 0)
         }
         snap.checks = config.checks.filter { ($0.machine ?? config.machines.first?.id) == m.id }.compactMap { checkResults[$0.name] }
         apply(snap, to: m)
@@ -478,6 +479,11 @@ final class Store: ObservableObject {
         usageHistory["studio/devbox"] = (0..<40).map { i in
             VMUsage(load1: Store.demoSeries(7, 0.4, 0.5, floor: 0.05)[i], memTotal: 8 * gib,
                     memUsed: Int64(3.2 * Double(gib) + 0.2 * Double(gib) * sin(Double(i) * 0.3)), diskTotal: 60 * gib, diskUsed: 22 * gib)
+        }
+        usageHistory["web/web"] = (0..<40).map { i in
+            VMUsage(load1: Store.demoSeries(21, 0.3, 0.5, floor: 0.05)[i], memTotal: 4 * gib,
+                    memUsed: Int64(Store.demoSeries(23, 1.8, 0.25, floor: 1)[i] * Double(gib)),
+                    diskTotal: 40 * gib, diskUsed: 10 * gib + Int64(i) * gib / 40)
         }
         let now = Date()
         events = [

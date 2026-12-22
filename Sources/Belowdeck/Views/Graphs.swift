@@ -6,6 +6,10 @@ import SwiftUI
 struct Sparkline: View {
     var values: [Double]
     var color: Color
+    /// nil stretches the line between its own lowest and highest; a number draws it from zero up to that.
+    var top: Double? = nil
+    var width: CGFloat? = 40
+    var height: CGFloat = 18
 
     /// Shown only with enough points and some movement; a flat or two-point line says nothing a number doesn't.
     static func worthShowing(_ v: [Double]) -> Bool {
@@ -15,7 +19,7 @@ struct Sparkline: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let lo = values.min() ?? 0, hi = values.max() ?? 1
+            let lo = top == nil ? values.min() ?? 0 : 0, hi = top ?? values.max() ?? 1
             let span = max(hi - lo, 0.0001)
             let n = values.count
             func pt(_ i: Int) -> CGPoint {
@@ -32,7 +36,7 @@ struct Sparkline: View {
                                                  startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             ctx.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round))
         }
-        .frame(width: 40, height: 18)
+        .frame(width: width, height: height)
         .accessibilityHidden(true)
     }
 }

@@ -58,3 +58,50 @@ struct HostMetricsView: View {
         .accessibilityValue([value ?? "unavailable", alert].compactMap { $0 }.joined(separator: ", "))
     }
 }
+
+/// Load, memory and disk graphs for a server that reports about itself, at the top of its card.
+struct ServerMetricsView: View {
+    @Environment(\.colorScheme) private var scheme
+    var figures: ServerFigures
+
+    var body: some View {
+        let t = Theme(scheme)
+        Group {
+            if figures.graphs.isEmpty {
+                Text("Server figures not available").foregroundStyle(t.fg2)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(figures.graphs) { graph($0) }
+                    }
+                    Text(figures.source).font(.system(size: 10)).foregroundStyle(t.fg2).lineLimit(1)
+                }
+            }
+        }
+        .font(.system(size: 11))
+        .monospacedDigit()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, PanelGrid.pad).padding(.bottom, 8)
+    }
+
+    private func graph(_ g: ServerFigures.Graph) -> some View {
+        let t = Theme(scheme)
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                Text(g.name).foregroundStyle(t.fg2)
+                Spacer(minLength: 2)
+                Text(g.value ?? "unavailable").fontWeight(.medium)
+                    .foregroundStyle(g.alert ? t.redText : g.value == nil ? t.fg2 : t.fg)
+            }
+            .lineLimit(1)
+            Sparkline(values: g.points, color: g.alert ? t.red : t.blue, top: g.top, width: nil, height: 26)
+                .overlay(alignment: .bottom) { t.line.frame(height: 1) }
+            Text(g.detail).font(.system(size: 10)).foregroundStyle(t.fg2).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(g.name)
+        .accessibilityValue([g.value ?? "unavailable", g.detail, g.alert ? "almost full" : ""]
+            .filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+}

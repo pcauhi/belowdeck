@@ -52,6 +52,8 @@ public struct MachineSnapshot: Sendable {
     public var limaImages: [LimaImage]
     public var services: [VMService]
     public var usage: [String: VMUsage]
+    /// Set when the machine is a server that reports about itself: the VM in its report that is the server.
+    public var selfVM: String?
 
     public var launchd: SourceState
     public var jobs: [Job]
@@ -70,7 +72,7 @@ public struct MachineSnapshot: Sendable {
                 networks: [DockerNetwork] = [], builds: [Build] = [], lima: SourceState = .off, vms: [VM] = [],
                 disks: [VMDisk] = [], limaImages: [LimaImage] = [], services: [VMService] = [], usage: [String: VMUsage] = [:],
                 launchd: SourceState = .off, jobs: [Job] = [], ports: SourceState = .off, listening: [ListeningPort] = [],
-                checks: [CheckResult] = [], host: HostMetrics? = nil) {
+                checks: [CheckResult] = [], host: HostMetrics? = nil, selfVM: String? = nil) {
         self.reachable = reachable; self.error = error; self.updated = updated; self.took = took
         self.docker = docker; self.dockerContext = dockerContext; self.containers = containers; self.stats = stats
         self.volumes = volumes; self.images = images; self.networks = networks; self.builds = builds
@@ -78,6 +80,7 @@ public struct MachineSnapshot: Sendable {
         self.usage = usage; self.launchd = launchd; self.jobs = jobs; self.ports = ports; self.listening = listening
         self.checks = checks
         self.host = host
+        self.selfVM = selfVM
     }
 
     public static func unreachable(_ message: String) -> MachineSnapshot {

@@ -358,7 +358,11 @@ struct MachineCard: View {
     @ViewBuilder private func sections(_ s: MachineSnapshot) -> some View {
         let src = Set(machine.sources)
         let services = s.services
-        HostMetricsView(host: s.host, history: store.hostHistory[machine.id], warning: store.hostWarnings[machine.id])
+        if let name = s.selfVM, let vm = s.vms.first(where: { $0.name == name }) {
+            ServerMetricsView(figures: ServerFigures(vm: vm, history: s.usage[name] == nil ? [] : store.usageHistory["\(machine.id)/\(name)"] ?? []))
+        } else {
+            HostMetricsView(host: s.host, history: store.hostHistory[machine.id], warning: store.hostWarnings[machine.id])
+        }
         if src.contains(.lima), s.lima.kind != .missing, !s.vms.isEmpty || !s.lima.isOK {
             let rows = Entries.page(.machines, s, store: store, machineID: machine.id)
             section("Computers", count: s.vms.count, tool: "Lima", rows: rows, services: services, limit: 3, page: .machines,

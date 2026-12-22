@@ -2,9 +2,11 @@ import Foundation
 
 /// Turns the sections of one poll into a `MachineSnapshot`.
 public enum Collector {
-    /// - Parameter previous: the last snapshot, whose slow-changing lists are kept when this poll skipped them.
+    /// - Parameters:
+    ///   - previous: the last snapshot, whose slow-changing lists are kept when this poll skipped them.
+    ///   - complete: false when the command timed out or failed, so sections may be missing from the end.
     public static func snapshot(from sections: [Script.Section], options: Script.Options, config: Config,
-                                previous: MachineSnapshot?, took: TimeInterval = 0) -> MachineSnapshot {
+                                previous: MachineSnapshot?, took: TimeInterval = 0, complete: Bool = true) -> MachineSnapshot {
         var s = MachineSnapshot(took: took)
         let by = Dictionary(sections.map { ($0.name, $0) }, uniquingKeysWith: { a, _ in a })
 
@@ -49,7 +51,9 @@ public enum Collector {
                     } else if let p = previous {
                         s.disks = p.disks; s.limaImages = p.limaImages
                     }
-                    if options.insideVMs {
+                    s.selfVM = complete ? selfVM(s.vms, sections) : nil
+                    // A self-report arrives whole, so its figures are read even when this poll didn't ask for them.
+                    if options.insideVMs || s.selfVM != nil {
                         for sec in sections where sec.name == "lima.inside" {
                             guard let vm = sec.argument else { continue }
                             let (svc, usage) = sec.output.splitOnce("@@bd:usage") ?? (sec.output, "")
@@ -93,6 +97,14 @@ public enum Collector {
         // The Mac itself. One failing command only loses its own figure, so the status is ignored.
         s.host = by["host"].map { HostParser.metrics($0.output) }
         return s
+    }
+
+    /// The VM that stands for the machine itself, when a whole answer carries no `host` section: a server's own report,
+    /// or a fixed copy of the poll script that leaves it out. It must have exactly one VM and look inside it.
+    static func selfVM(_ vms: [VM], _ sections: [Script.Section]) -> String? {
+        guard vms.count == 1, !sections.contains(where: { $0.name == "host" }),
+              sections.contains(where: { $0.name == "lima.inside" && $0.argument == vms[0].name }) else { return nil }
+        return vms[0].name
     }
 
     static func firstLine(_ s: String) -> String {
