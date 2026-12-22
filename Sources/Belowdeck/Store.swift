@@ -479,6 +479,11 @@ final class Store: ObservableObject {
             VMUsage(load1: Store.demoSeries(7, 0.4, 0.5, floor: 0.05)[i], memTotal: 8 * gib,
                     memUsed: Int64(3.2 * Double(gib) + 0.2 * Double(gib) * sin(Double(i) * 0.3)), diskTotal: 60 * gib, diskUsed: 22 * gib)
         }
+        usageHistory["web/web"] = (0..<40).map { i in
+            VMUsage(load1: Store.demoSeries(21, 0.3, 0.5, floor: 0.05)[i], memTotal: 4 * gib,
+                    memUsed: Int64(Store.demoSeries(23, 1.8, 0.25, floor: 1)[i] * Double(gib)),
+                    diskTotal: 40 * gib, diskUsed: 10 * gib + Int64(i) * gib / 40)
+        }
         let now = Date()
         events = [
             ActivityEvent(at: now.addingTimeInterval(-120), machine: "Studio", name: "shop-api", what: "Up 4 minutes (unhealthy)", status: .down),

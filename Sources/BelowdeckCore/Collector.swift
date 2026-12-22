@@ -49,7 +49,9 @@ public enum Collector {
                     } else if let p = previous {
                         s.disks = p.disks; s.limaImages = p.limaImages
                     }
-                    if options.insideVMs {
+                    s.selfVM = selfVM(s.vms, sections)
+                    // A self-report arrives whole, so its figures are read even when this poll didn't ask for them.
+                    if options.insideVMs || s.selfVM != nil {
                         for sec in sections where sec.name == "lima.inside" {
                             guard let vm = sec.argument else { continue }
                             let (svc, usage) = sec.output.splitOnce("@@bd:usage") ?? (sec.output, "")
@@ -93,6 +95,15 @@ public enum Collector {
         // The Mac itself. One failing command only loses its own figure, so the status is ignored.
         s.host = by["host"].map { HostParser.metrics($0.output) }
         return s
+    }
+
+    /// The VM that is the machine itself, when what answered is a server's own report rather than our script's
+    /// output: there is no `host` section, and no `lima.colima`, which the script always sends after `lima.list`
+    /// (so a Mac whose answer was cut off isn't mistaken for one). Such a report has exactly one VM, and looks inside it.
+    static func selfVM(_ vms: [VM], _ sections: [Script.Section]) -> String? {
+        guard vms.count == 1, !sections.contains(where: { $0.name == "host" || $0.name == "lima.colima" }),
+              sections.contains(where: { $0.name == "lima.inside" && $0.argument == vms[0].name }) else { return nil }
+        return vms[0].name
     }
 
     static func firstLine(_ s: String) -> String {

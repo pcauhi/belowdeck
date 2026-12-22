@@ -6,6 +6,8 @@ public enum Demo {
         poll: .init(open: 5, closed: 30),
         machines: [
             .init(id: "studio", name: "Studio", connection: .local, role: .development, allowActions: true, note: "M4 Pro · development"),
+            .init(id: "web", name: "Web server", connection: .ssh("web-server"), role: .production, sources: [.lima, .docker],
+                  note: "Linux · reports about itself"),
             .init(id: "prod", name: "Prod mini", connection: .ssh("prod-mini"), role: .production, note: "M4 · production"),
             .init(id: "laptop", name: "Laptop", connection: .ssh("laptop"), role: .development, note: "MacBook Pro"),
         ],
@@ -33,6 +35,7 @@ public enum Demo {
         switch id {
         case "studio": return studio
         case "prod": return prod
+        case "web": return web
         default: return .unreachable("Asleep · last seen 20:52")
         }
     }
@@ -157,6 +160,21 @@ public enum Demo {
             jobs: [Job(label: "com.example.backup", pid: nil, lastExit: 0), Job(label: "com.example.boot-watchdog", pid: 488, lastExit: 0)],
             ports: .ok,
             host: HostMetrics(cpu: 9, gpu: 0, memTotal: 17_179_869_184, memFreePercent: 38, diskUsed: 142_000_000_000, diskFree: 352_000_000_000))
+    }
+
+    static var web: MachineSnapshot {
+        let gib: Int64 = 1 << 30
+        return MachineSnapshot(
+            updated: Date(), took: 0.4, docker: .ok,
+            containers: [
+                c("shop-web", "example/shop-web:1.4.2", status: "Up 9 days (healthy)", health: "healthy", project: "shop", service: "web"),
+                c("shop-worker", "example/worker:1.4.2", status: "Up 9 days", project: "shop", service: "worker"),
+            ],
+            lima: .ok,
+            vms: [VM(name: "web", state: "Running", vmType: "vz", arch: "aarch64", cpus: 2, memory: 4 * gib, disk: 40 * gib, dir: "")],
+            services: [VMService(vm: "web", unit: "webapp.service", activeState: "active", subState: "running", mainPID: 812)],
+            usage: ["web": VMUsage(load1: 0.38, memTotal: 4 * gib, memUsed: 1_932_735_283, diskTotal: 40 * gib, diskUsed: 11_811_160_064)],
+            selfVM: "web")
     }
 
     /// Log lines for the demo detail views.
