@@ -15,10 +15,13 @@ public struct ServerFigures: Sendable, Equatable {
         public var alert: Bool
     }
 
+    /// Says whose figures these are: the VM's, which on a Mac with one VM are not the Mac's.
+    public var source: String
     /// Empty until a first reading arrives.
     public var graphs: [Graph] = []
 
     public init(vm: VM, history: [VMUsage]) {
+        source = "Inside the VM \(vm.name)"
         guard let now = history.last else { return }
         let cpus = max(vm.cpus, 1)
         let load = Graph(name: "Load", value: String(format: "%.2f", now.load1), detail: "\(cpus) CPU\(cpus == 1 ? "" : "s")",

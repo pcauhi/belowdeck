@@ -70,8 +70,11 @@ struct ServerMetricsView: View {
             if figures.graphs.isEmpty {
                 Text("Server figures not available").foregroundStyle(t.fg2)
             } else {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(figures.graphs) { graph($0) }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(figures.graphs) { graph($0) }
+                    }
+                    Text(figures.source).font(.system(size: 10)).foregroundStyle(t.fg2).lineLimit(1)
                 }
             }
         }

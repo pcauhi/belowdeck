@@ -20,8 +20,10 @@ private func usage(load: Double = 0.5, mem: Int64 = 1 * gib, disk: Int64 = 5 * g
         return try String(contentsOf: url, encoding: .utf8)
     }
 
-    func snap(_ text: String, options: Script.Options? = nil, previous: MachineSnapshot? = nil) -> MachineSnapshot {
-        Collector.snapshot(from: Script.sections(text), options: options ?? self.options, config: Config(), previous: previous)
+    func snap(_ text: String, options: Script.Options? = nil, previous: MachineSnapshot? = nil,
+              complete: Bool = true) -> MachineSnapshot {
+        Collector.snapshot(from: Script.sections(text), options: options ?? self.options, config: Config(), previous: previous,
+                           complete: complete)
     }
 
     @Test func aServerThatReportsAboutItselfIsItsOnlyVM() throws {
@@ -38,10 +40,15 @@ private func usage(load: Double = 0.5, mem: Int64 = 1 * gib, disk: Int64 = 5 * g
         #expect(s.usage["prod"]?.load1 == 1.5)
     }
 
-    @Test func aMacWhoseAnswerWasCutOffIsNotOne() throws {
-        // Our own script always lists Colima after Lima, so this is a Mac that lost its `host` section.
-        let cut = try report() + "\n@@bd:begin lima.colima\n@@bd:end lima.colima 0\n"
-        #expect(snap(cut).selfVM == nil)
+    @Test func aFixedCopyOfTheMacScriptWithoutHostFiguresIsOne() throws {
+        // A forced command made from an older poll script: Colima, launchd and ports are listed, `host` is not.
+        let probe = try report() + "\n@@bd:begin lima.colima\n@@bd:end lima.colima 0\n@@bd:begin ports\n@@bd:end ports 1\n"
+        #expect(snap(probe).selfVM == "prod")
+    }
+
+    @Test func anAnswerThatDidNotFinishIsNotOne() throws {
+        // A Mac sends `host` last, so a poll that was cut off lacks it too.
+        #expect(snap(try report(), complete: false).selfVM == nil)
     }
 
     @Test func anAnswerCutOffAfterTheListIsNotOne() throws {
@@ -69,6 +76,7 @@ private func usage(load: Double = 0.5, mem: Int64 = 1 * gib, disk: Int64 = 5 * g
     @Test func loadMemoryAndDiskFromTheHistory() {
         let f = ServerFigures(vm: vm(), history: [usage(load: 0.5, mem: 1 * gib, disk: 5 * gib),
                                                   usage(load: 0.24, mem: 2 * gib, disk: 10 * gib)])
+        #expect(f.source == "Inside the VM prod")
         #expect(f.graphs.map(\.name) == ["Load", "Memory", "Disk"])
         #expect(f.graphs.map(\.value) == ["0.24", "50%", "50%"])
         #expect(f.graphs.map(\.detail) == ["2 CPUs", "2 GiB of 4 GiB", "10 GiB free"])

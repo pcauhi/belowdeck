@@ -154,7 +154,8 @@ final class Store: ObservableObject {
             snap = .unreachable("Timed out")
         } else {
             snap = Collector.snapshot(from: Script.sections(result.stdout), options: opts, config: config,
-                                      previous: snapshots[m.id], took: Date().timeIntervalSince(started))
+                                      previous: snapshots[m.id], took: Date().timeIntervalSince(started),
+                                      complete: !result.timedOut && result.status == 0)
         }
         snap.checks = config.checks.filter { ($0.machine ?? config.machines.first?.id) == m.id }.compactMap { checkResults[$0.name] }
         apply(snap, to: m)

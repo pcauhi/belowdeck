@@ -150,8 +150,8 @@ report (`command="…",restrict`), in the same `@@bd:begin … @@bd:end` section
 report is what you see. Add it like any SSH machine, with `"sources": ["lima", "docker"]` and `"role": "production"`.
 A unit block may carry `Note=22 min ago`, shown in place of the unit state. There are no logs for such a machine.
 
-A report that lists exactly one VM, has its `lima.inside` section and has no `host` or `lima.colima` section is taken
-to be about the server itself.
+An answer that finishes normally with no `host` section, listing exactly one VM and that VM's `lima.inside` section, is
+taken to be about the server itself. The same goes for a fixed copy of the poll script that leaves `host` out.
 Its card then shows load, memory and disk graphs, from the load, memory and disk lines after `@@bd:usage` in
 `lima.inside` (`cat /proc/loadavg; free -b; df -B1 /`).
 
